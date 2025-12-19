@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+numpy
+joblib
+xgboost
+psycopg2-binary
+sqlalchemy

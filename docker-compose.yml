@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: nasa_db
+    environment:
+      POSTGRES_DB: nasa_cmaps
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "265581"
+
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nasa_cmaps"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: rul_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:265581@db:5432/nasa_cmaps
+    ports:
+      - "8000:8000"   # ← поменяй, если у тебя другой порт
+    restart: unless-stopped
+
+volumes:
+  pg:
